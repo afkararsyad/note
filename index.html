@@ -8,21 +8,22 @@
 
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Amiri:wght@400;700&display=swap');
-
 :root {
-    color-scheme: light;
-    --bg: #eeece6;
-    --surface: #faf9f5;
-    --surface-soft: #ebe9e2;
-    --text: #080838;
-    --muted: #777884;
-    --border: rgba(8,8,56,.12);
-    --primary: #36195b;
-    --primary-hover: #512575;
-    --secondary: #133155;
-    --danger: #9b625c;
-    --input: #fffefa;
-    --shadow: 0 12px 40px rgba(8,8,56,.07);
+    color-scheme: dark;
+    --bg: #081426;
+    --surface: #0f2038;
+    --surface-soft: #162b4a;
+    --text: #e9f0fb;
+    --muted: #9aacc6;
+    --border: rgba(200,220,255,.13);
+    --primary: #1f4f8f;
+    --primary-hover: #2a63ae;
+    --secondary: #17406f;
+    --danger: #d08b82;
+    --input: #0a1930;
+    --shadow: 0 12px 40px rgba(0,0,0,.28);
+    --glow: rgba(40,100,190,.16);
+    --ring: rgba(70,140,230,.28);
     --radius: 20px;
     --note-font-size: 19px;
     --arabic-font-size: 25px;
@@ -42,6 +43,8 @@
     --danger: #d08b82;
     --input: #090d32;
     --shadow: 0 12px 40px rgba(0,0,0,.22);
+    --glow: rgba(100,70,140,.09);
+    --ring: rgba(81,37,117,.12);
 }
 
 * {
@@ -58,7 +61,7 @@ body {
     min-height: 100vh;
     padding: 28px;
     background:
-        radial-gradient(circle at 50% 0%, rgba(100,70,140,.09), transparent 40%),
+        radial-gradient(circle at 50% 0%, var(--glow), transparent 40%),
         var(--bg);
     color: var(--text);
     font-family: 'DM Sans', sans-serif;
@@ -205,7 +208,7 @@ input, textarea {
 
 input:focus, textarea:focus {
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(81,37,117,.12);
+    box-shadow: 0 0 0 3px var(--ring);
 }
 
 input::placeholder, textarea::placeholder {
@@ -399,22 +402,24 @@ button.light:hover {
     padding: 8px 12px;
     font-size: 12px;
 }
-
-.note-actions button:first-child {
-    border-color: var(--border);
-    background: var(--surface-soft);
-    color: var(--text);
-}
-
 .note-actions button:nth-child(2),
-.note-actions button:nth-child(3) {
+.note-actions button:nth-child(3),
+.note-actions button:nth-child(4) {
     border-color: var(--border);
     background: transparent;
     color: var(--text);
 }
 
-.note-actions button:nth-child(3) {
+.note-actions button:nth-child(4) {
     color: var(--danger);
+}
+
+.note-actions button:hover {
+    background: var(--surface-soft);
+}
+
+.note-actions button:first-child:hover {
+    background: var(--primary-hover);
 }
 
 .empty {
@@ -761,7 +766,7 @@ button.light:hover {
     border-radius: 8px;
 
     background: var(--surface-soft);
-    color: var(--primary);
+    color: #b9d0f2;
 
     font-family: 'DM Sans', sans-serif;
     font-size: 11px;
@@ -880,7 +885,196 @@ button.light:hover {
         display: none;
     }
 }
+/* MODE BACA */
+.reader {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(5,10,30,.55);
+    backdrop-filter: blur(4px);
+}
 
+.reader-box {
+    width: min(760px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: clamp(22px, 4vw, 40px);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+
+.reader-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.reader-top .note-category {
+    margin-bottom: 0;
+}
+
+.reader-top button {
+    flex: 0 0 auto;
+    min-height: 38px;
+    padding: 8px 13px;
+}
+
+.reader-title {
+    margin: 18px 0 16px;
+    font-size: clamp(26px, 4vw, 36px);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.reader-content {
+    font-size: var(--note-font-size);
+    line-height: 1.95;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.reader-title.arabic,
+.reader-content.arabic {
+    font-family: 'Amiri', serif !important;
+    direction: rtl;
+    text-align: right;
+    line-height: 2.1;
+}
+
+.reader-content.arabic {
+    font-size: calc(var(--arabic-font-size) + 2px);
+}
+
+.reader-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+/* ANIMASI JENDELA BACA */
+.reader:not(.hidden) {
+    animation: readerFade .25s ease;
+}
+
+.reader:not(.hidden) .reader-box {
+    animation: readerPop .32s cubic-bezier(.2,.8,.2,1);
+}
+
+@keyframes readerFade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes readerPop {
+    from { opacity: 0; transform: translateY(18px) scale(.97); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* TRANSISI GANTI MODE WARNA */
+@media (prefers-reduced-motion: no-preference) {
+    html.ganti-tema *,
+    html.ganti-tema *::before,
+    html.ganti-tema *::after {
+        transition:
+            background-color .4s ease,
+            color .4s ease,
+            border-color .4s ease,
+            box-shadow .4s ease !important;
+    }
+}
+/* KARTU MUNCUL BERGANTIAN */
+.note-list.animasi .note-card {
+    animation: kartuMasuk .45s cubic-bezier(.2,.8,.2,1) backwards;
+    animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+@keyframes kartuMasuk {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* ANIMASI TUTUP JENDELA BACA */
+.reader.menutup {
+    animation: readerFadeOut .2s ease forwards;
+}
+
+.reader.menutup .reader-box {
+    animation: readerPopOut .2s ease forwards;
+}
+
+@keyframes readerFadeOut {
+    from { opacity: 1; }
+    to   { opacity: 0; }
+}
+
+@keyframes readerPopOut {
+    from { opacity: 1; transform: none; }
+    to   { opacity: 0; transform: translateY(12px) scale(.98); }
+}
+
+/* TOAST */
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    z-index: 60;
+    max-width: min(92vw, 420px);
+    padding: 12px 18px;
+    border-radius: 12px;
+    background: var(--text);
+    color: var(--bg);
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: center;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    transform: translate(-50%, 24px);
+    pointer-events: none;
+    transition:
+        opacity .3s ease,
+        transform .35s cubic-bezier(.2,.8,.2,1);
+}
+
+.toast.tampil {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.toast.error {
+    background: var(--danger);
+    color: #2a0f0c;
+}
+
+/* IKON TEMA BERPUTAR */
+.theme-button {
+    transition:
+        background .2s,
+        transform .5s cubic-bezier(.2,.8,.2,1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html.ganti-tema .theme-button {
+        transition:
+            background-color .4s ease,
+            color .4s ease,
+            border-color .4s ease,
+            transform .5s cubic-bezier(.2,.8,.2,1) !important;
+    }
+}
+.lock,
+.theme-button {
+    min-height: 0;
+    padding: 0;
+}
 </style>
 </head>
 
@@ -909,11 +1103,13 @@ button.light:hover {
         class="theme-button"
         id="themeButton"
         onclick="ubahTema()"
-        title="Ganti tema">
-        ☾
+        title="Ganti warna">
+        ◐
     </button>
 
-    <div class="lock">♧</div>
+<button type="button" class="lock"
+    onclick="if (accessKey) kunciOtomatis(true)"
+    title="Kunci sekarang">♧</button>
 
 </div>
 
@@ -965,13 +1161,6 @@ button.light:hover {
 
 <div id="pesan" class="message" role="status"></div>
 
-
-
-        <div
-            id="pesan"
-            class="message"
-            role="status"
-        ></div>
 
     </section>
 
@@ -1175,7 +1364,33 @@ button.light:hover {
 
 </main>
 
+<div id="pembaca" class="reader hidden" role="dialog" aria-modal="true"
+     aria-labelledby="bacaJudul" onclick="if(event.target===this)tutupBaca()">
+    <div class="reader-box">
 
+        <div class="reader-top">
+            <div>
+                <div class="note-date" id="bacaTanggal"></div>
+                <div class="note-category" id="bacaKategori"></div>
+            </div>
+
+            <button type="button" class="light" id="bacaTutupX"
+                    onclick="tutupBaca()" aria-label="Tutup">✕</button>
+        </div>
+
+        <h2 id="bacaJudul" class="reader-title"></h2>
+
+        <div id="bacaIsi" class="reader-content"></div>
+
+        <div class="reader-actions">
+            <button type="button" class="light" onclick="salinDariBaca()">Salin</button>
+            <button type="button" onclick="editDariBaca()">Edit</button>
+            <button type="button" class="light" onclick="tutupBaca()">Tutup</button>
+        </div>
+
+    </div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
 
 /* =========================================================
@@ -1195,6 +1410,8 @@ let accessKey = "";
 let daftar = [];
 
 let sedangEdit = null;
+
+let animasiKartu = false;
 
 
 /* =========================================================
@@ -1409,35 +1626,14 @@ async function cekPassword() {
 /* =========================================================
    LOAD CATATAN
    ========================================================= */
-
 async function muatCatatan() {
-
-    setStatus("Memuat catatan...");
-
-
     try {
-
-        const data =
-            await apiRequest("list", "GET");
-
-
+        const data = await apiRequest("list", "GET");
         await tampilkanCatatan(data);
-
-        setStatus("");
-
+    } catch (error) {
+        setStatus(error.message, true);
     }
-
-    catch (error) {
-
-        setStatus(
-            error.message,
-            true
-        );
-
-    }
-
 }
-
 
 /* =========================================================
    TAMPILKAN CATATAN
@@ -1446,6 +1642,7 @@ async function muatCatatan() {
 
 async function tampilkanCatatan(data) {
     daftar = Array.isArray(data) ? data : [];
+    animasiKartu = true;
 
     renderPilihanFilter();
     renderCatatan();
@@ -1489,6 +1686,10 @@ let hasil = daftar.filter(note => {
         return new Date(b.updated_at) - new Date(a.updated_at);
     });
 
+    // Animasi hanya saat dimuat/ganti filter, bukan tiap ketikan pencarian
+    daftarCatatan.classList.toggle("animasi", animasiKartu);
+    animasiKartu = false;
+
     if (hasil.length === 0) {
         daftarCatatan.innerHTML = `
             <div class="empty">
@@ -1500,7 +1701,7 @@ let hasil = daftar.filter(note => {
         return;
     }
 
-    daftarCatatan.innerHTML = hasil.map(note => {
+    daftarCatatan.innerHTML = hasil.map((note, index) => {
       const titleText = note.title || "Tanpa judul";
       const contentText = note.content || "";
       const categoryText = note.category || "";
@@ -1515,7 +1716,7 @@ let hasil = daftar.filter(note => {
 
         
 return `
-    <article class="note-card">
+    <article class="note-card" style="--i:${Math.min(index, 12)}">
         <div class="${titleClass}">
             ${escapeHTML(titleText)}
         </div>
@@ -1537,10 +1738,15 @@ return `
 
 
     <button class="small"
+        onclick="bacaCatatan('${escapeHTML(note.id)}')">
+        Baca
+    </button>
+
+    <button class="small light"
         onclick="editCatatan('${escapeHTML(note.id)}')">
         Edit
     </button>
-
+    
     <button class="small light"
         onclick="salinCatatan('${escapeHTML(note.id)}')">
         Salin
@@ -1578,8 +1784,16 @@ function editCatatan(id) {
     isiCatatan.value =
         note.content || "";
 
-    kategoriCatatan.value = 
-        note.category || "";
+    if (note.category &&
+        !Array.from(kategoriCatatan.options)
+            .some(o => o.value === note.category)) {
+        const option = document.createElement("option");
+        option.value = note.category;
+        option.textContent = note.category;
+        kategoriCatatan.appendChild(option);
+    }
+
+    kategoriCatatan.value = note.category || "";
 
     // Deteksi bahasa setelah catatan dimuat
     deteksiBahasaCatatan();
@@ -1596,6 +1810,89 @@ function editCatatan(id) {
 
 }
 
+/* =========================================================
+   BACA CATATAN
+   ========================================================= */
+
+let idBaca = null;
+const pembaca = document.getElementById("pembaca");
+
+function bacaCatatan(id) {
+    const note = daftar.find(item => item.id === id);
+    if (!note) return;
+
+    const arabicRegex =
+        /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/;
+
+    const elJudul = document.getElementById("bacaJudul");
+    const elIsi = document.getElementById("bacaIsi");
+
+    const teksJudul = note.title || "Tanpa judul";
+    const teksIsi = note.content || "";
+
+    idBaca = id;
+
+    elJudul.textContent = teksJudul;
+    elIsi.textContent = teksIsi || "Catatan kosong.";
+
+    elJudul.classList.toggle("arabic", arabicRegex.test(teksJudul));
+    elIsi.classList.toggle("arabic", arabicRegex.test(teksIsi));
+
+    document.getElementById("bacaTanggal").textContent =
+        formatTanggal(note.updated_at);
+
+    document.getElementById("bacaKategori").textContent =
+        note.category || "Tanpa kategori";
+
+    clearTimeout(timerTutupBaca);
+    pembaca.classList.remove("menutup");
+    pembaca.classList.remove("hidden");
+    pembaca.querySelector(".reader-box").scrollTop = 0;
+    document.body.style.overflow = "hidden";
+
+    document.getElementById("bacaTutupX").focus();
+}
+
+let timerTutupBaca = null;
+
+function tutupBaca(langsung) {
+    idBaca = null;
+    document.body.style.overflow = "";
+
+    clearTimeout(timerTutupBaca);
+
+    if (pembaca.classList.contains("hidden")) return;
+
+    if (langsung === true) {
+        pembaca.classList.remove("menutup");
+        pembaca.classList.add("hidden");
+        return;
+    }
+
+    pembaca.classList.add("menutup");
+
+    timerTutupBaca = setTimeout(function () {
+        pembaca.classList.add("hidden");
+        pembaca.classList.remove("menutup");
+    }, 200);
+}
+
+async function salinDariBaca() {
+    if (idBaca) await salinCatatan(idBaca);
+}
+
+function editDariBaca() {
+    const id = idBaca;
+    tutupBaca();
+    if (id) editCatatan(id);
+}
+
+document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" &&
+        !pembaca.classList.contains("hidden")) {
+        tutupBaca();
+    }
+});
 
 /* =========================================================
    SIMPAN
@@ -1630,7 +1927,7 @@ const category =
 
 
     const tombol =
-        editor.querySelector("button");
+        document.getElementById("tombolSimpan");
 
 
     tombol.disabled = true;
@@ -1873,18 +2170,26 @@ passwordInput.addEventListener(
     }
 );
 
-function setStatus(
-    text,
-    error = false
-) {
-    status.textContent =
-        text || "";
-    status.classList.toggle(
-        "error",
-        error
-    );
-}
+let timerToast = null;
 
+function setStatus(text, error = false) {
+    const toast = document.getElementById("toast");
+
+    clearTimeout(timerToast);
+
+    if (!text) {
+        toast.classList.remove("tampil");
+        return;
+    }
+
+    toast.textContent = text;
+    toast.classList.toggle("error", error);
+    toast.classList.add("tampil");
+
+    timerToast = setTimeout(function () {
+        toast.classList.remove("tampil");
+    }, error ? 5000 : 2800);
+}
 
 /* =========================================================
    FORMAT TANGGAL
@@ -1939,39 +2244,32 @@ function escapeHTML(value) {
 
 }
 
+let sudutTema = 0;
+
 function ubahTema() {
     const html = document.documentElement;
     const tombol = document.getElementById("themeButton");
 
-    const temaSekarang = html.getAttribute("data-theme");
+    html.classList.add("ganti-tema");
+    setTimeout(function () {
+        html.classList.remove("ganti-tema");
+    }, 450);
 
-    if (temaSekarang === "dark") {
+    sudutTema += 180;
+    tombol.style.transform = "rotate(" + sudutTema + "deg)";
+
+    if (html.getAttribute("data-theme") === "dark") {
         html.removeAttribute("data-theme");
-        tombol.textContent = "☾";
-
         localStorage.setItem("ruangTema", "light");
     } else {
         html.setAttribute("data-theme", "dark");
-        tombol.textContent = "☼";
-
         localStorage.setItem("ruangTema", "dark");
     }
 }
 
 function muatTema() {
-    const tema = localStorage.getItem("ruangTema");
-    const tombol = document.getElementById("themeButton");
-
-    if (tema === "dark") {
+    if (localStorage.getItem("ruangTema") === "dark") {
         document.documentElement.setAttribute("data-theme", "dark");
-
-        if (tombol) {
-            tombol.textContent = "☼";
-        }
-    } else {
-        if (tombol) {
-            tombol.textContent = "☾";
-        }
     }
 }
 
@@ -2096,6 +2394,7 @@ function toggleFilter() {
 }
 
 function filterSemua() {
+    animasiKartu = true;
     kategoriAktif = null;
 
     btnSemua.classList.add("active");
@@ -2106,6 +2405,7 @@ function filterSemua() {
 }
 
 function pilihKategoriFilter(kategori) {
+    animasiKartu = true;
     kategoriAktif = kategori;
 
     btnSemua.classList.remove("active");
@@ -2308,7 +2608,9 @@ function aktivitasPengguna() {
     mulaiTimerKunciOtomatis();
 }
 
-function kunciOtomatis() {
+function kunciOtomatis(manual) {
+    tutupBaca(true);
+    setStatus("");
     clearTimeout(timerKunciOtomatis);
     timerKunciOtomatis = null;
 
@@ -2327,8 +2629,9 @@ function kunciOtomatis() {
     catatan.style.display = "none";
     penghalang.classList.remove("hidden");
 
-    pesan.textContent =
-        "Catatan terkunci otomatis karena tidak ada aktivitas selama 5 menit.";
+    pesan.textContent = manual === true
+        ? "Catatan telah dikunci."
+        : "Catatan terkunci otomatis karena tidak ada aktivitas selama 5 menit.";
 
     passwordInput.value = "";
     passwordInput.focus();
