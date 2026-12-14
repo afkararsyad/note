@@ -785,40 +785,87 @@ button.light:hover {
 }
 
 /* FILTER KATEGORI */
-
 #daftarFilter {
-    margin-top: -10px;
-    padding: 12px;
+    gap: 10px;
+    margin-top: -8px;
+    padding: 14px;
     border: 1px solid var(--border);
-    border-radius: 14px;
-    background: var(--surface-soft);
+    border-radius: 18px;
+    background:
+        radial-gradient(circle at 0 0, var(--glow), transparent 60%),
+        var(--surface-soft);
+    animation: filterBuka .3s cubic-bezier(.2,.8,.2,1);
 }
 
 #daftarFilter button {
-    min-height: 36px;
-    padding: 8px 13px;
-    border-color: var(--border);
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 38px;
+    max-width: 100%;
+    padding: 6px 7px 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
     background: var(--surface);
     color: var(--text);
     font-size: 12px;
+    transition: transform .2s, box-shadow .2s, border-color .2s, background .2s;
 }
 
-#daftarFilter button.active {
-    background: var(--primary);
-    border-color: var(--primary);
-    color: white;
+#daftarFilter button::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    border-radius: 50%;
+    background: hsl(var(--h) 75% 65%);
+    box-shadow: 0 0 8px hsl(var(--h) 75% 65%);
+}
+
+#daftarFilter button span {
+    overflow-wrap: anywhere;
+}
+
+#daftarFilter button b {
+    min-width: 24px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--surface-soft);
+    color: var(--muted);
+    font-size: 11px;
 }
 
 #daftarFilter button:hover {
-    border-color: var(--primary);
+    transform: translateY(-2px);
+    border-color: hsl(var(--h) 75% 65%);
+    box-shadow: 0 6px 18px hsl(var(--h) 75% 45% / .25);
 }
 
-.journal-nav button.active {
-    background: var(--primary);
-    border-color: var(--primary);
-    color: white;
+#daftarFilter button.active {
+    border-color: hsl(var(--h) 75% 65%);
+    background: hsl(var(--h) 55% 32%);
+    color: #fff;
+    box-shadow: 0 0 0 3px hsl(var(--h) 75% 65% / .22),
+                0 8px 22px hsl(var(--h) 75% 45% / .35);
 }
 
+#daftarFilter button.active b {
+    background: rgba(255,255,255,.2);
+    color: #fff;
+}
+
+#daftarFilter .empty {
+    width: 100%;
+    padding: 16px;
+}
+
+@keyframes filterBuka {
+    from { opacity: 0; transform: translateY(-8px); }
+}
+/* semua chip satu warna */
+#daftarFilter button { --h: 215 !important; }
+[data-theme="dark"] #daftarFilter button { --h: 275 !important; }
 /* PANEL SETTING KATEGORI */
 
 #panelSetting {
@@ -1075,7 +1122,178 @@ button.light:hover {
     min-height: 0;
     padding: 0;
 }
+
+.baris.arab {
+    font-family: 'Amiri', serif;
+    direction: rtl;
+    text-align: right;
+    font-size: var(--arabic-font-size);
+    line-height: 2;
+}
+.note-preview { display: block; max-height: 8em; overflow: hidden; }
+#isiCatatan, #isiCatatan.arabic {
+    font-family: 'DM Sans', 'Amiri', sans-serif !important;
+    font-size: 21px;
+    line-height: 2;
+    unicode-bidi: plaintext;
+    text-align: start !important;
+}
+
+/* ===== JENDELA EDITOR ===== */
+#editor {
+    position: fixed; inset: 0; z-index: 40;
+    display: grid; place-items: center;
+    margin: 0; padding: 20px; border: 0;
+    background: rgba(3,8,20,.65);
+    backdrop-filter: blur(8px);
+    animation: latarMasuk .25s ease;
+}
+.jendela {
+    display: flex; flex-direction: column;
+    width: min(820px, 100%); height: min(760px, 100%);
+    border: 1px solid var(--border); border-radius: 18px;
+    background: var(--surface); overflow: hidden;
+    box-shadow: 0 30px 90px rgba(0,0,0,.5);
+    animation: jendelaBuka .4s cubic-bezier(.2,.9,.25,1.1);
+}
+.jendela-atas, .jendela-bawah {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 18px; background: var(--surface-soft);
+}
+.jendela-atas { border-bottom: 1px solid var(--border); }
+.jendela-bawah { justify-content: flex-end; border-top: 1px solid var(--border); }
+#editor .editor-title { flex: 1; margin: 0; font-size: 20px; }
+.jendela-isi {
+    flex: 1; min-height: 0; overflow-y: auto;
+    display: flex; flex-direction: column; padding: 4px 22px 20px;
+}
+.jendela-isi > * { flex-shrink: 0; }
+#editor #isiCatatan { flex: 1 0 220px; min-height: 220px; resize: none; }
+#editor.menutup { animation: latarTutup .2s ease forwards; }
+#editor.menutup .jendela { animation: jendelaTutup .2s ease forwards; }
+
+@keyframes latarMasuk { from { opacity: 0; } }
+@keyframes latarTutup { to { opacity: 0; } }
+@keyframes jendelaBuka { from { opacity: 0; transform: translateY(60px) scale(.88); } }
+@keyframes jendelaTutup { to { opacity: 0; transform: translateY(30px) scale(.94); } }
+
+@media (max-width: 600px) {
+    #editor { padding: 0; }
+    .jendela { width: 100%; height: 100%; border-radius: 0; }
+}
 </style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    /* ----- Arab per baris ----- */
+    function barisArab(baris) {
+        const huruf = baris.match(/\p{L}/u);   // huruf pertama di baris itu
+        return !!huruf && /\p{Script=Arabic}/u.test(huruf[0]);
+    }
+
+    function perBaris(el, teks) {
+        el.classList.remove("arabic");
+        el.textContent = "";
+        teks.split("\n").forEach(function (baris) {
+            const div = document.createElement("div");
+            div.className = barisArab(baris) ? "baris arab" : "baris";
+            div.textContent = baris || "\u00a0";
+            el.appendChild(div);
+        });
+    }
+
+    function rapikanKartu() {
+        daftarCatatan.querySelectorAll(".note-preview").forEach(function (el) {
+            if (!el.querySelector(".baris")) perBaris(el, el.textContent.trim());
+        });
+    }
+
+    const renderLama = renderCatatan;
+    renderCatatan = function () { renderLama(); rapikanKartu(); };
+    pencarian.addEventListener("input", rapikanKartu);
+
+    const bacaLama = bacaCatatan;
+    bacaCatatan = function (id) {
+        bacaLama(id);
+        const note = daftar.find(item => item.id === id);
+        if (note) perBaris(document.getElementById("bacaIsi"),
+                           note.content || "Catatan kosong.");
+    };
+
+    /* ----- Susun editor menjadi jendela ----- */
+    function buat(kelas) {
+        const div = document.createElement("div");
+        div.className = kelas;
+        return div;
+    }
+
+    const kotak = buat("jendela");
+    const atas = buat("jendela-atas");
+    const tengah = buat("jendela-isi");
+    const bawah = buat("jendela-bawah");
+    const judulJendela = editor.querySelector(".editor-title");
+    const simpan = document.getElementById("tombolSimpan");
+    const batal = simpan.nextElementSibling;
+
+    const tutup = document.createElement("button");
+    tutup.type = "button";
+    tutup.className = "light";
+    tutup.textContent = "✕";
+    tutup.setAttribute("aria-label", "Tutup");
+    tutup.onclick = () => batalEdit();
+
+    atas.append(judulJendela, tutup);
+    bawah.append(batal, simpan);
+    tengah.append(...editor.children);
+    kotak.append(atas, tengah, bawah);
+    editor.append(kotak);
+    editor.setAttribute("role", "dialog");
+    editor.setAttribute("aria-modal", "true");
+    document.body.appendChild(editor);
+
+    /* ----- Buka, tutup, dan peringatan ----- */
+    const isiForm = () =>
+        JSON.stringify([judul.value, isiCatatan.value, kategoriCatatan.value]);
+    let terbuka = false;
+    let awal = "";
+    let timer = null;
+
+    new MutationObserver(function () {
+        const sekarang = !editor.classList.contains("hidden");
+        if (sekarang === terbuka) return;
+        terbuka = sekarang;
+        document.body.style.overflow = sekarang ? "hidden" : "";
+        if (sekarang) {
+            awal = isiForm();
+            judulJendela.textContent = sedangEdit ? "Edit catatan" : "Catatan baru";
+            tengah.scrollTop = 0;
+        }
+    }).observe(editor, { attributes: true, attributeFilter: ["class"] });
+
+    const batalLama = batalEdit;
+    batalEdit = function () {
+        if (isiForm() !== awal && !confirm("Buang perubahan yang belum disimpan?")) return;
+        editor.classList.add("menutup");
+        timer = setTimeout(function () {
+            editor.classList.remove("menutup");
+            batalLama();
+        }, 200);
+    };
+
+    function siapkanBuka() {
+        clearTimeout(timer);
+        editor.classList.remove("menutup");
+    }
+    const baruLama = catatanBaru;
+    catatanBaru = function () { siapkanBuka(); baruLama(); };
+    const editLama = editCatatan;
+    editCatatan = function (id) { siapkanBuka(); editLama(id); };
+
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && terbuka) batalEdit();
+    });
+});
+</script>
 </head>
 
 <body>
@@ -1129,11 +1347,6 @@ button.light:hover {
             <h1>
                 Be Smart Dude.
             </h1>
-
-            <p class="description">
-                jangan berhenti berinspirasi.
-            </p>
-
         </div>
 
 
@@ -1359,7 +1572,7 @@ button.light:hover {
 
 
     <footer class="footer">
-        A QUIET PLACE FOR YOUR THOUGHTS.
+        OTAK KE DUA.
     </footer>
 
 </main>
@@ -2416,37 +2629,40 @@ function pilihKategoriFilter(kategori) {
 }
 
 function renderPilihanFilter() {
-    const kategoriUnik = [
-        ...new Set(
-            daftar
-                .map(note => String(note.category || "").trim())
-                .filter(Boolean)
-        )
-    ].sort((a, b) => a.localeCompare(b, "id"));
+    const jumlah = new Map();
+    daftar.forEach(note => {
+        const nama = String(note.category || "").trim();
+        if (nama) jumlah.set(nama, (jumlah.get(nama) || 0) + 1);
+    });
 
-    if (kategoriUnik.length === 0) {
-        daftarFilter.innerHTML = `
-            <div class="empty">
-                Belum ada kategori pada catatan.
-            </div>
-        `;
+    if (jumlah.size === 0) {
+        daftarFilter.innerHTML =
+            '<div class="empty">Belum ada kategori pada catatan.</div>';
         return;
     }
 
-    daftarFilter.innerHTML = kategoriUnik.map(kategori => `
-        <button
-            type="button"
-            class="${kategoriAktif === kategori ? "active" : ""}"
-            data-kategori="${escapeHTML(kategori)}">
-            ${escapeHTML(kategori)}
-        </button>
-    `).join("");
+    const urut = [...jumlah.keys()].sort((a, b) => a.localeCompare(b, "id"));
+
+    daftarFilter.innerHTML = urut.map(nama => {
+        // warna tetap untuk setiap nama kategori
+        const hue = [...nama].reduce(
+            (h, c) => (h * 31 + c.codePointAt(0)) % 360, 0);
+        const aktif = kategoriAktif === nama;
+
+        return `
+            <button type="button" class="${aktif ? "active" : ""}"
+                style="--h:${hue}" aria-pressed="${aktif}"
+                data-kategori="${escapeHTML(nama)}">
+                <span>${escapeHTML(nama)}</span>
+                <b>${jumlah.get(nama)}</b>
+            </button>`;
+    }).join("");
 
     daftarFilter.querySelectorAll("button").forEach(button => {
         button.addEventListener("click", function () {
-            pilihKategoriFilter(
-                this.dataset.kategori
-            );
+            // klik lagi pada chip aktif = tampilkan semua
+            if (kategoriAktif === this.dataset.kategori) filterSemua();
+            else pilihKategoriFilter(this.dataset.kategori);
         });
     });
 }
