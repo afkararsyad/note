@@ -1673,6 +1673,21 @@ document.addEventListener("DOMContentLoaded", function () {
         onclick="toggleSetting()">
         ⚙ Setting
     </button>
+
+        <button
+        class="light"
+        id="btnSetting"
+        onclick="toggleSetting()">
+        ⚙ Setting
+    </button>
+
+    <button
+        class="light"
+        id="btnCadangan"
+        onclick="eksporCatatan()">
+        ⬇ Cadangan
+    </button>
+</div>
 </div>
 
 <div id="panelSetting" class="hidden">
@@ -3162,6 +3177,61 @@ kunciOtomatis = function (manual) {
         passwordInput.focus();
     }, 2000);
 };
+/* ===== CADANGAN CATATAN (EKSPOR JSON) ===== */
+async function eksporCatatan() {
+    if (!accessKey) {
+        setStatus("Catatan belum dibuka.", true);
+        return;
+    }
+
+    const tombol = document.getElementById("btnCadangan");
+    tombol.disabled = true;
+    setStatus("Menyiapkan cadangan...");
+
+    try {
+        // ambil data terbaru dari server, bukan hanya yang tampil di layar
+        const data = await apiRequest("list", "GET");
+        const semua = Array.isArray(data) ? data : [];
+
+        if (semua.length === 0) {
+            setStatus("Belum ada catatan untuk dicadangkan.", true);
+            return;
+        }
+
+        const pinSet = ambilPin();
+
+        const isi = {
+            aplikasi: "FOZTONOTE",
+            diekspor: new Date().toISOString(),
+            jumlah: semua.length,
+            catatan: semua.map(n => ({
+                ...n,
+                pinned: pinSet.has(String(n.id))
+            }))
+        };
+
+        const blob = new Blob(
+            [JSON.stringify(isi, null, 2)],
+            { type: "application/json" }
+        );
+
+        const tanggal = new Date().toLocaleDateString("sv-SE"); // YYYY-MM-DD
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "foztonote-cadangan-" + tanggal + ".json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        setStatus(semua.length + " catatan berhasil dicadangkan.");
+    } catch (error) {
+        setStatus("Gagal mencadangkan: " + error.message, true);
+    } finally {
+        tombol.disabled = false;
+    }
+}
 </script>
 
 </body>
