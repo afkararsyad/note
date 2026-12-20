@@ -1244,6 +1244,65 @@ button.light:hover {
         var(--surface);
     box-shadow: 0 0 0 1px rgba(74,155,240,.14);
 }
+/* ===== TOMBOL BUKU + BARU ===== */
+.toolbar-aksi {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.toolbar-aksi .new-button {
+    width: 100%;
+}
+
+.baca-link {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 22px); /* naik sampai sejajar dengan teks deskripsi */
+    min-height: 36px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--surface-soft);
+    color: var(--text);
+    font-size: 17px;
+    line-height: 1;
+    text-decoration: none;
+    transition: background .2s, border-color .2s, transform .2s;
+}
+
+.baca-link:hover {
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+.baca-link:active {
+    transform: scale(.98);
+}
+
+.baca-link:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+
+/* HP / layar sempit: teks deskripsi memanjang penuh, jadi tombol ditumpuk di atas + Baru */
+@media (max-width: 700px) {
+    .toolbar-aksi {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .baca-link {
+        position: static;
+    }
+
+    .toolbar-aksi .new-button {
+        min-height: 36px;
+        padding: 8px 14px;
+    }
+}
 </style>
 
 <script>
@@ -1475,12 +1534,22 @@ document.addEventListener("DOMContentLoaded", function () {
         placeholder="Cari catatan..."
         autocomplete="off"
     >
-    <button
-        class="new-button"
-        onclick="catatanBaru()"
-    >
-        + Baru
-    </button>
+
+    <div class="toolbar-aksi">
+        <a class="baca-link"
+           href="https://afkararsyad.github.io/baca"
+           target="_blank"
+           rel="noopener"
+           title="Buka halaman baca"
+           aria-label="Buka halaman baca">📖</a>
+
+        <button
+            class="new-button"
+            onclick="catatanBaru()"
+        >
+            + Baru
+        </button>
+    </div>
 </div>
 
 
