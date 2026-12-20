@@ -1181,6 +1181,69 @@ button.light:hover {
     #editor { padding: 0; }
     .jendela { width: 100%; height: 100%; border-radius: 0; }
 }
+/* ===== KARTU RINGKAS + PIN ===== */
+.note-list {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+    gap: 12px;
+}
+.note-card { padding: 14px 16px; border-radius: 14px; }
+
+.card-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 8px;
+}
+.card-meta {
+    display: flex; align-items: center; flex-wrap: wrap;
+    gap: 4px 8px; min-width: 0;
+}
+.card-meta .note-category {
+    margin: 0; padding: 3px 9px; font-size: 10px; border-radius: 999px;
+}
+.card-meta .note-date { margin: 0; font-size: 10.5px; }
+
+.note-card .note-title {
+    font-size: 17px; line-height: 1.4; margin-bottom: 6px;
+    display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden;
+}
+.note-card .note-title.arabic { font-size: 21px; line-height: 1.7; }
+
+.note-card .note-preview {
+    max-height: 5.4em; font-size: 12.5px;
+    -webkit-mask-image: linear-gradient(#000 65%, transparent);
+            mask-image: linear-gradient(#000 65%, transparent);
+}
+.note-preview .baris { font-size: 12.5px; line-height: 1.7; }
+.note-preview .baris.arab { font-size: 19px; line-height: 1.8; }
+
+.note-card .note-actions { margin-top: 10px; padding-top: 10px; gap: 6px; }
+.note-card .note-actions button {
+    min-height: 30px; padding: 5px 10px; font-size: 11.5px; border-radius: 8px;
+}
+
+/* tombol pin */
+.note-card .pin-btn {
+    flex: 0 0 auto; width: 30px; height: 30px; min-height: 0; padding: 0;
+    border-radius: 50%; border: 1px solid var(--border);
+    background: transparent; font-size: 14px; line-height: 1;
+    filter: grayscale(1); opacity: .5;
+    transition: opacity .2s, transform .3s, background .2s, border-color .2s;
+}
+.note-card .pin-btn:hover { background: var(--surface-soft); opacity: 1; }
+.note-card .pin-btn.on {
+    filter: hue-rotate(195deg) saturate(1.3);
+    opacity: 1; transform: rotate(-25deg);
+    border-color: #4a9bf0; background: rgba(74,155,240,.14);
+}
+.note-card .pin-btn.on:hover { background: rgba(74,155,240,.26); }
+
+.note-card.pinned {
+    border-color: rgba(74,155,240,.5);
+    background:
+        linear-gradient(160deg, rgba(74,155,240,.10), transparent 55%),
+        var(--surface);
+    box-shadow: 0 0 0 1px rgba(74,155,240,.14);
+}
 </style>
 
 <script>
@@ -1867,7 +1930,6 @@ async function tampilkanCatatan(data) {
    RENDER
    ========================================================= */
 
-
 function renderCatatan() {
     const keyword = pencarian.value.trim().toLowerCase();
 
@@ -1875,27 +1937,29 @@ function renderCatatan() {
     const arabicRegex =
         /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/;
 
-    
+    const pinSet = ambilPin();
 
+    let hasil = daftar.filter(note => {
+        const title = String(note.title || "").toLowerCase();
+        const content = String(note.content || "").toLowerCase();
+        const category = String(note.category || "").trim();
 
-let hasil = daftar.filter(note => {
-    const title = String(note.title || "").toLowerCase();
-    const content = String(note.content || "").toLowerCase();
-    const category = String(note.category || "").trim();
+        const cocokPencarian =
+            title.includes(keyword) ||
+            content.includes(keyword);
 
-    const cocokPencarian =
-        title.includes(keyword) ||
-        content.includes(keyword);
+        const cocokKategori =
+            kategoriAktif === null ||
+            category === kategoriAktif;
 
-    const cocokKategori =
-        kategoriAktif === null ||
-        category === kategoriAktif;
+        return cocokPencarian && cocokKategori;
+    });
 
-    return cocokPencarian && cocokKategori;
-});
-
-    // Urutkan catatan terbaru
+    // Catatan yang di-pin di atas, lalu urut terbaru
     hasil.sort((a, b) => {
+        const pa = pinSet.has(String(a.id));
+        const pb = pinSet.has(String(b.id));
+        if (pa !== pb) return pa ? -1 : 1;
         return new Date(b.updated_at) - new Date(a.updated_at);
     });
 
@@ -1915,9 +1979,9 @@ let hasil = daftar.filter(note => {
     }
 
     daftarCatatan.innerHTML = hasil.map((note, index) => {
-      const titleText = note.title || "Tanpa judul";
-      const contentText = note.content || "";
-      const categoryText = note.category || "";
+        const titleText = note.title || "Tanpa judul";
+        const contentText = note.content || "";
+        const pinned = pinSet.has(String(note.id));
 
         const titleClass = arabicRegex.test(titleText)
             ? "note-title arabic"
@@ -1927,55 +1991,36 @@ let hasil = daftar.filter(note => {
             ? "note-preview arabic"
             : "note-preview";
 
-        
-return `
-    <article class="note-card" style="--i:${Math.min(index, 12)}">
-        <div class="${titleClass}">
-            ${escapeHTML(titleText)}
-        </div>
+        return `
+            <article class="note-card${pinned ? " pinned" : ""}" style="--i:${Math.min(index, 12)}">
+                <div class="card-top">
+                    <div class="card-meta">
+                        <span class="note-category">${escapeHTML(note.category || "Tanpa kategori")}</span>
+                        <span class="note-date">${formatTanggal(note.updated_at)}</span>
+                    </div>
+                    <button type="button" class="pin-btn${pinned ? " on" : ""}"
+                        aria-pressed="${pinned}"
+                        title="${pinned ? "Lepas sematan" : "Sematkan catatan"}"
+                        onclick="togglePin('${escapeHTML(note.id)}')">📌</button>
+                </div>
 
-        <div class="note-date">
-            ${formatTanggal(note.updated_at)}
-        </div>
+                <div class="${titleClass}">${escapeHTML(titleText)}</div>
 
-        <div class="note-category">
-            ${escapeHTML(note.category || "Tanpa kategori")}
-        </div>
-
-        <div class="${previewClass}">
-            ${escapeHTML(contentText) || "Catatan kosong."}
-        </div>
-
+                <div class="${previewClass}">
+                    ${escapeHTML(contentText) || "Catatan kosong."}
+                </div>
 
                 <div class="note-actions">
-
-
-    <button class="small"
-        onclick="bacaCatatan('${escapeHTML(note.id)}')">
-        Baca
-    </button>
-
-    <button class="small light"
-        onclick="editCatatan('${escapeHTML(note.id)}')">
-        Edit
-    </button>
-    
-    <button class="small light"
-        onclick="salinCatatan('${escapeHTML(note.id)}')">
-        Salin
-    </button>
-
-    <button class="small light"
-        onclick="hapusCatatan('${escapeHTML(note.id)}')">
-        Hapus
-    </button>
-
-</div>
-
+                    <button class="small" onclick="bacaCatatan('${escapeHTML(note.id)}')">Baca</button>
+                    <button class="small light" onclick="editCatatan('${escapeHTML(note.id)}')">Edit</button>
+                    <button class="small light" onclick="salinCatatan('${escapeHTML(note.id)}')">Salin</button>
+                    <button class="small light" onclick="hapusCatatan('${escapeHTML(note.id)}')">Hapus</button>
+                </div>
             </article>
         `;
     }).join("");
 }
+
 
 function editCatatan(id) {
 
@@ -2869,6 +2914,30 @@ function kunciOtomatis(manual) {
     );
 });
 
+</script>
+<script>
+const KUNCI_PIN = "foztoPin";
+
+function ambilPin() {
+    try { return new Set(JSON.parse(localStorage.getItem(KUNCI_PIN) || "[]")); }
+    catch { return new Set(); }
+}
+
+function simpanPin(set) {
+    try { localStorage.setItem(KUNCI_PIN, JSON.stringify([...set])); }
+    catch {}
+}
+
+function togglePin(id) {
+    const set = ambilPin();
+    id = String(id);
+    const aktif = !set.has(id);
+    if (aktif) set.add(id); else set.delete(id);
+    simpanPin(set);
+    animasiKartu = false;
+    renderCatatan();
+    setStatus(aktif ? "Catatan disematkan." : "Sematan dilepas.");
+}
 </script>
 
 </body>
