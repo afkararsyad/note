@@ -3332,5 +3332,38 @@ document.addEventListener("visibilitychange", sinkron);
 window.addEventListener("focus", sinkron);
 </script>
 
+<!-- UKURAN HURUF MODE BACA -->
+<script>
+(function () {
+    const kotak = pembaca.querySelector(".reader-box");
+    const tutup = document.getElementById("bacaTutupX");
+    const grup = document.createElement("div");
+    grup.style.cssText = "display:flex;gap:6px;margin-left:auto";
+    let geser = 0;
+    try { geser = Number(localStorage.getItem("foztoHuruf")) || 0; } catch {}
+
+    function terapkan(n) {
+        geser = Math.max(-6, Math.min(14, n));
+        kotak.style.setProperty("--note-font-size", (19 + geser) + "px");
+        kotak.style.setProperty("--arabic-font-size", (25 + geser) + "px");
+        try { localStorage.setItem("foztoHuruf", geser); } catch {}
+    }
+
+    [["A−", -2, "Perkecil huruf"], ["A+", 2, "Perbesar huruf"]].forEach(function (t) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "light";
+        b.textContent = t[0];
+        b.title = t[2];
+        b.setAttribute("aria-label", t[2]);
+        b.onclick = () => terapkan(geser + t[1]);
+        grup.appendChild(b);
+    });
+
+    tutup.before(grup);
+    terapkan(geser);
+})();
+</script>
+
 </body>
 </html>
