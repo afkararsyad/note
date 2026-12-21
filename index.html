@@ -1674,13 +1674,6 @@ document.addEventListener("DOMContentLoaded", function () {
         ⚙ Setting
     </button>
 
-        <button
-        class="light"
-        id="btnSetting"
-        onclick="toggleSetting()">
-        ⚙ Setting
-    </button>
-
     <button
         class="light"
         id="btnCadangan"
@@ -3232,6 +3225,111 @@ async function eksporCatatan() {
         tombol.disabled = false;
     }
 }
+</script>
+
+<!-- Tempel seluruh isi file ini TEPAT SEBELUM </body> -->
+<style>
+.note-card .note-actions button {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 34px;
+    padding: 0;
+}
+.note-actions svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+</style>
+
+<script>
+/* ===== TOMBOL IKON ===== */
+const IKON = {
+    Baca:  '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+    Edit:  '<path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.500 6.500 4 4"/>',
+    Salin: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
+    Hapus: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'
+};
+
+function pasangIkon() {
+    daftarCatatan.querySelectorAll(".note-actions button").forEach(function (b) {
+        const nama = b.textContent.trim();
+        if (!IKON[nama]) return;
+        b.title = nama;
+        b.setAttribute("aria-label", nama);
+        b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + IKON[nama] + '</svg>';
+    });
+}
+new MutationObserver(pasangIkon).observe(daftarCatatan, { childList: true });
+
+/* ===== PIN TERSIMPAN DI SUPABASE ===== */
+let pinBerjalan = 0;   // jumlah penyimpanan pin yang belum selesai
+let versiPin = 0;      // naik setiap kali pin diubah
+
+// menggantikan ambilPin dan togglePin versi localStorage
+function ambilPin() {
+    return new Set(daftar.filter(n => n.pinned).map(n => String(n.id)));
+}
+
+async function togglePin(id) {
+    const note = daftar.find(n => String(n.id) === String(id));
+    if (!note) return;
+
+    const aktif = !note.pinned;
+    note.pinned = aktif;          // tampilan langsung berubah
+    pinBerjalan++;
+    versiPin++;
+    renderCatatan();
+
+    try {
+        await apiRequest("pin", "PUT", { id: note.id, pinned: aktif });
+        setStatus(aktif ? "Catatan disematkan." : "Sematan dilepas.");
+    } catch (error) {
+        const kini = daftar.find(n => String(n.id) === String(id));
+        if (kini) kini.pinned = !aktif;   // batalkan jika gagal
+        renderCatatan();
+        setStatus("Gagal menyimpan pin: " + error.message, true);
+    } finally {
+        pinBerjalan--;
+    }
+}
+
+/* ===== SINKRON ANTAR PERANGKAT ===== */
+let sedangSinkron = false;
+
+async function sinkron() {
+    if (!accessKey || document.hidden || sedangSinkron || pinBerjalan) return;
+
+    const kunci = accessKey;
+    const versi = versiPin;
+    sedangSinkron = true;
+
+    try {
+        const data = await apiRequest("list", "GET");
+
+        // abaikan jika sudah terkunci atau pin diubah selagi menunggu
+        if (accessKey !== kunci || versi !== versiPin || !Array.isArray(data)) return;
+        if (JSON.stringify(data) === JSON.stringify(daftar)) return;
+
+        daftar = data;
+        renderPilihanFilter();
+        renderCatatan();
+    } catch (error) {
+        // gagal sesaat: dicoba lagi pada putaran berikutnya
+    } finally {
+        sedangSinkron = false;
+    }
+}
+
+setInterval(sinkron, 5000);
+document.addEventListener("visibilitychange", sinkron);
+window.addEventListener("focus", sinkron);
 </script>
 
 </body>
